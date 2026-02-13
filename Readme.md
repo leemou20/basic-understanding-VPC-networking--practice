@@ -246,6 +246,171 @@ Save.
 
 ---
 
+# Step 12: Clean Up – Delete Resources in Correct Order
+
+⚠️ Important:  
+AWS will NOT allow you to delete a VPC directly if dependent resources exist.  
+You must delete resources in the correct order.
+
+Follow the steps below carefully.
+
+---
+
+## 1️⃣ Terminate EC2 Instances
+
+Navigate:
+EC2 → Instances
+
+Select:
+- Public EC2 (Bastion Host)
+- Private EC2
+
+Click:
+Instance State → Terminate Instance
+
+Wait until status shows:
+terminated
+
+Why?
+You cannot delete subnets or security groups if instances are running.
+
+---
+
+## 2️⃣ Delete NAT Gateway
+
+Navigate:
+VPC → NAT Gateways
+
+Select your NAT Gateway.
+
+Click:
+Delete NAT Gateway
+
+⚠️ Very Important:
+After NAT Gateway is deleted,
+go to Elastic IPs and release it.
+
+Navigate:
+EC2 → Elastic IPs → Release
+
+Why?
+Elastic IPs are billable if not released.
+
+---
+
+## 3️⃣ Detach and Delete Internet Gateway
+
+Navigate:
+VPC → Internet Gateways
+
+Select your IGW.
+
+Click:
+Actions → Detach from VPC
+
+After detaching:
+Click → Delete Internet Gateway
+
+Why?
+VPC cannot be deleted while IGW is attached.
+
+---
+
+## 4️⃣ Delete Route Tables (Custom Only)
+
+Navigate:
+VPC → Route Tables
+
+Delete:
+- Public Route Table
+- Private Route Table
+
+⚠️ Do NOT delete the Main route table (AWS default one).
+
+Why?
+Custom route tables must be removed before deleting subnets.
+
+---
+
+## 5️⃣ Delete Subnets
+
+Navigate:
+VPC → Subnets
+
+Delete:
+- Public Subnet
+- Private Subnet
+
+Why?
+VPC cannot be deleted while subnets exist.
+
+---
+
+## 6️⃣ Delete Security Groups (Custom Only)
+
+Navigate:
+EC2 → Security Groups
+
+Delete:
+- Public Security Group
+- Private Security Group
+
+⚠️ Do NOT delete default security group.
+
+---
+
+## 7️⃣ Finally Delete VPC
+
+Navigate:
+VPC → Your VPCs
+
+Select your custom VPC.
+
+Click:
+Actions → Delete VPC
+
+Confirm deletion.
+
+---
+
+# ✅ Correct Deletion Order Summary
+
+1. Terminate EC2 Instances
+2. Delete NAT Gateway
+3. Release Elastic IP
+4. Detach & Delete Internet Gateway
+5. Delete Custom Route Tables
+6. Delete Subnets
+7. Delete Custom Security Groups
+8. Delete VPC
+
+---
+
+# 🔥 Why Order Matters?
+
+AWS prevents deletion if dependencies exist.
+
+For example:
+- Cannot delete VPC if Subnets exist
+- Cannot delete Subnet if Instance exists
+- Cannot delete IGW if attached
+- Cannot delete NAT if in use
+
+Understanding deletion order is important in real-world cloud operations.
+
+---
+
+# 💡 Pro Tip
+
+Before deleting, always check:
+
+VPC → Resource Map
+
+It visually shows what resources are attached.
+
+This helps avoid errors.
+
+---
 # Final Architecture
 
 Now:
